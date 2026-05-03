@@ -6,7 +6,7 @@ import AddTeamForm from "./components/AddTeamForm";
 import TeamCard from "./components/TeamCard";
 
 const TeamsSection: FC = () => {
-  const { teams, currentTeamIndex } = useTeams();
+  const { teams, currentTeamIndex, isLoading, error } = useTeams();
 
   return (
     <section className="flex flex-col gap-3">
@@ -17,7 +17,13 @@ const TeamsSection: FC = () => {
         </span>
       </div>
       <AddTeamForm />
-      {teams.length === 0 ? (
+      {error ? (
+        <p className="text-xs text-destructive">
+          Failed to load teams: {error.message}
+        </p>
+      ) : isLoading ? (
+        <p className="text-xs text-muted-foreground">Loading teams…</p>
+      ) : teams.length === 0 ? (
         <p className="text-xs text-muted-foreground">
           Add at least two teams to start a round.
         </p>
