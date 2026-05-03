@@ -88,7 +88,12 @@ const getStore = (): AliasStore => {
   if (!globalThis.__aliasStore) {
     globalThis.__aliasStore = init();
   }
-  return globalThis.__aliasStore;
+  const store = globalThis.__aliasStore;
+  // HMR-safe: backfill any maps added after the cached store was created.
+  if (!store.teams) store.teams = seedTeams();
+  if (!store.wordPacks) store.wordPacks = seedWordPacks();
+  if (!store.rooms) store.rooms = new Map();
+  return store;
 };
 
 const sortByCreated = <T extends { createdAt: string }>(rows: T[]) =>

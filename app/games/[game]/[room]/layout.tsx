@@ -1,14 +1,22 @@
 'use client';
 
-import { FC, useState } from "react";
+import { FC, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import ConnectDialog from "@/views/GamesPageView/components/ConnectDialog";
 import { toast } from "sonner";
 import { useTranslation } from "@/i18n/client";
+import { roomsApi } from "@/lib/api/rooms-api";
 
 const GameLayout:FC<{children: React.ReactNode}> = ({ children }) => {
   const { game, room } = useParams();
   const connect = useTranslation("connect");
+
+  useEffect(() => {
+    if (typeof game !== "string" || typeof room !== "string") return;
+    roomsApi.upsert({ id: room, game }).catch(() => {
+      // Lobby visibility is best-effort; gameplay still works without it.
+    });
+  }, [game, room]);
 
   const [ connetOpen, setConnectOpen ] = useState(() => {
     if (typeof window === "undefined") {

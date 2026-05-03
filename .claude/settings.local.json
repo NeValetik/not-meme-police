@@ -18,7 +18,20 @@
       "Bash(cp \"app/games/[game]/[room]/page.tsx\" \"app/[lang]/games/[game]/[room]/page.tsx\")",
       "Bash(ls \"app/\\(landing\\)/\")",
       "Bash(rm -rf public/locale)",
-      "Bash(npm uninstall:*)"
+      "Bash(npm uninstall:*)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(findstr /V \"WormleView\")",
+      "Bash(findstr /V WormleView)",
+      "Bash(git push *)",
+      "Bash(gh pr *)",
+      "PowerShell(gh *)",
+      "Bash(git checkout *)",
+      "Bash(git branch *)",
+      "Bash(npm run *)",
+      "Bash(curl *)",
+      "Bash(git rm *)",
+      "Bash(git reset *)"
     ]
   }
 }
