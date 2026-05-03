@@ -1,6 +1,6 @@
 "use client";
 
-import { FC, useState } from "react";
+import { FC, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -24,6 +24,11 @@ const TeamCard: FC<TeamCardProps> = ({ team, isCurrent }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [draftName, setDraftName] = useState(team.name);
   const [draftPlayers, setDraftPlayers] = useState(team.players.join(", "));
+  const [scoreDraft, setScoreDraft] = useState(String(team.score));
+
+  useEffect(() => {
+    setScoreDraft(String(team.score));
+  }, [team.score]);
 
   const startEdit = () => {
     setDraftName(team.name);
@@ -101,10 +106,15 @@ const TeamCard: FC<TeamCardProps> = ({ team, isCurrent }) => {
           <Input
             className="w-12 text-center"
             type="number"
-            value={team.score}
-            onChange={(event) => {
-              const next = Number(event.target.value);
-              if (!Number.isNaN(next)) setScore(team.id, next);
+            value={scoreDraft}
+            onChange={(event) => setScoreDraft(event.target.value)}
+            onBlur={() => {
+              const next = Number(scoreDraft);
+              if (Number.isNaN(next) || next === team.score) {
+                setScoreDraft(String(team.score));
+                return;
+              }
+              setScore(team.id, next);
             }}
           />
           <Button
