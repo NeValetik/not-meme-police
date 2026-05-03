@@ -107,6 +107,7 @@ export const openApiSpec = {
   servers: [{ url: "/", description: "Same-origin" }],
   tags: [
     { name: "Auth", description: "JWT issuing" },
+    { name: "Rooms", description: "Game rooms (lobby)" },
     { name: "Teams", description: "Team CRUD" },
     { name: "Word Packs", description: "Word pack CRUD" },
   ],
@@ -176,6 +177,34 @@ export const openApiSpec = {
             type: "array",
             items: { $ref: "#/components/schemas/WordPack" },
           },
+          meta: { $ref: "#/components/schemas/PageMeta" },
+        },
+      },
+      Room: {
+        type: "object",
+        required: ["id", "game", "name", "createdAt", "updatedAt"],
+        properties: {
+          id: { type: "string" },
+          game: { type: "string", example: "alias" },
+          name: { type: "string", nullable: true },
+          createdAt: { type: "string", format: "date-time" },
+          updatedAt: { type: "string", format: "date-time" },
+        },
+      },
+      RoomCreate: {
+        type: "object",
+        required: ["game"],
+        properties: {
+          id: { type: "string", description: "Optional room id; generated when omitted" },
+          game: { type: "string" },
+          name: { type: "string", nullable: true },
+        },
+      },
+      RoomPage: {
+        type: "object",
+        required: ["data", "meta"],
+        properties: {
+          data: { type: "array", items: { $ref: "#/components/schemas/Room" } },
           meta: { $ref: "#/components/schemas/PageMeta" },
         },
       },
@@ -256,6 +285,100 @@ export const openApiSpec = {
             },
           },
           "400": errorResponses["400"],
+        },
+      },
+    },
+    "/api/rooms": {
+      get: {
+        tags: ["Rooms"],
+        summary: "List rooms",
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          ...paginationParams,
+          {
+            name: "game",
+            in: "query",
+            schema: { type: "string" },
+            description: "Filter by game key (e.g. alias, wormle)",
+          },
+        ],
+        responses: {
+          "200": {
+            description: "OK",
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/RoomPage" },
+              },
+            },
+          },
+          "401": errorResponses["401"],
+          "403": errorResponses["403"],
+        },
+      },
+      post: {
+        tags: ["Rooms"],
+        summary: "Create or upsert a room",
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/RoomCreate" },
+            },
+          },
+        },
+        responses: {
+          "200": {
+            description: "Created or upserted",
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/Room" },
+              },
+            },
+          },
+          "400": errorResponses["400"],
+          "401": errorResponses["401"],
+          "403": errorResponses["403"],
+          "422": errorResponses["422"],
+        },
+      },
+    },
+    "/api/rooms/{id}": {
+      parameters: [
+        {
+          name: "id",
+          in: "path",
+          required: true,
+          schema: { type: "string" },
+        },
+      ],
+      get: {
+        tags: ["Rooms"],
+        summary: "Get a room",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          "200": {
+            description: "OK",
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/Room" },
+              },
+            },
+          },
+          "401": errorResponses["401"],
+          "403": errorResponses["403"],
+          "404": errorResponses["404"],
+        },
+      },
+      delete: {
+        tags: ["Rooms"],
+        summary: "Delete a room",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          "204": { description: "Deleted" },
+          "401": errorResponses["401"],
+          "403": errorResponses["403"],
+          "404": errorResponses["404"],
         },
       },
     },

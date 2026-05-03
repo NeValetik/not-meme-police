@@ -167,6 +167,39 @@ export const validateUpdateWordPack = (
   return { ok: true, value: out };
 };
 
+export interface CreateRoomInput {
+  game: string;
+  name?: string;
+  id?: string;
+}
+
+export const validateCreateRoom = (
+  input: unknown
+): ValidationResult<CreateRoomInput> => {
+  const errors: string[] = [];
+  const obj = (input ?? {}) as Record<string, unknown>;
+
+  if (typeof obj.game !== "string" || obj.game.trim().length === 0) {
+    errors.push("game is required and must be a non-empty string");
+  }
+  if (obj.name != null && typeof obj.name !== "string") {
+    errors.push("name must be a string when provided");
+  }
+  if (obj.id != null && typeof obj.id !== "string") {
+    errors.push("id must be a string when provided");
+  }
+
+  if (errors.length > 0) return { ok: false, errors };
+  return {
+    ok: true,
+    value: {
+      game: (obj.game as string).trim().toLowerCase(),
+      name: typeof obj.name === "string" ? obj.name.trim() : undefined,
+      id: typeof obj.id === "string" ? obj.id : undefined,
+    },
+  };
+};
+
 export const safeJson = async (
   request: Request
 ): Promise<Record<string, unknown> | null> => {

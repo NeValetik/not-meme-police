@@ -19,6 +19,14 @@ export interface WordPack {
   updatedAt: string;
 }
 
+export interface Room {
+  id: string;
+  game: string;
+  name: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 const createId = () =>
   typeof crypto !== "undefined" && "randomUUID" in crypto
     ? crypto.randomUUID()
@@ -29,6 +37,7 @@ const now = () => new Date().toISOString();
 interface AliasStore {
   teams: Map<string, Team>;
   wordPacks: Map<string, WordPack>;
+  rooms: Map<string, Room>;
 }
 
 declare global {
@@ -72,6 +81,7 @@ const seedTeams = (): Map<string, Team> => {
 const init = (): AliasStore => ({
   teams: seedTeams(),
   wordPacks: seedWordPacks(),
+  rooms: new Map(),
 });
 
 const getStore = (): AliasStore => {
@@ -126,6 +136,48 @@ export const teamsRepo = {
   },
   remove(id: string): boolean {
     return getStore().teams.delete(id);
+  },
+};
+
+export const roomsRepo = {
+  list(filter?: { game?: string }): Room[] {
+    const all = sortByCreated(Array.from(getStore().rooms.values()));
+    return filter?.game ? all.filter((r) => r.game === filter.game) : all;
+  },
+  get(id: string): Room | null {
+    return getStore().rooms.get(id) ?? null;
+  },
+  create(input: { game: string; name?: string | null; id?: string }): Room {
+    const id = input.id ?? createId();
+    const room: Room = {
+      id,
+      game: input.game,
+      name: input.name?.trim() || null,
+      createdAt: now(),
+      updatedAt: now(),
+    };
+    getStore().rooms.set(id, room);
+    return room;
+  },
+  upsert(input: { id: string; game: string; name?: string | null }): Room {
+    const existing = getStore().rooms.get(input.id);
+    if (existing) {
+      const updated: Room = {
+        ...existing,
+        name: input.name?.trim() || existing.name,
+        updatedAt: now(),
+      };
+      getStore().rooms.set(input.id, updated);
+      return updated;
+    }
+    return roomsRepo.create({
+      id: input.id,
+      game: input.game,
+      name: input.name,
+    });
+  },
+  remove(id: string): boolean {
+    return getStore().rooms.delete(id);
   },
 };
 
