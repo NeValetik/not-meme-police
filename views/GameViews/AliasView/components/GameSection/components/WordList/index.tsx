@@ -1,15 +1,31 @@
+"use client";
+
 import { FC } from "react";
-import WordCard, { WordCardStatus } from "../WordCard";
+import WordCard from "../WordCard";
 import useWordList from "../../contexts/useWordListContext";
 
-const WordList:FC = () => {
-  const { words } = useWordList();
+interface WordListProps {
+  editable?: boolean;
+}
 
-  console.log(words);
+const WordList: FC<WordListProps> = ({ editable = false }) => {
+  const { entries, toggleStatus } = useWordList();
+
+  if (entries.length === 0) {
+    return (
+      <p className="text-xs text-muted-foreground">No words played yet.</p>
+    );
+  }
+
   return (
     <div className="flex flex-wrap gap-2">
-      {words.map((word) => (
-        <WordCard key={word} word={word} status={WordCardStatus.Selected} />
+      {entries.map((entry) => (
+        <WordCard
+          key={entry.id}
+          word={entry.word}
+          status={entry.status}
+          onToggle={editable ? () => toggleStatus(entry.id) : undefined}
+        />
       ))}
     </div>
   );

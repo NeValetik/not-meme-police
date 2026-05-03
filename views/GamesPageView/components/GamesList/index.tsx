@@ -13,9 +13,9 @@ const GamesList:FC = () => {
   });
 
   return (
-    <div>
-      {games.map(({ game, label, icon }) => (
-        <GameCard key={game} game={game} label={label} icon={icon} />
+    <div className="flex flex-col gap-4">
+      {games.map((props) => (
+        <GameCard key={props.game} {...props} />
       ))}
     </div>
   )

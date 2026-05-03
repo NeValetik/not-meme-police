@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { LocaleProvider } from "@/i18n/client";
 import { getLocale } from "@/i18n/server";
 import { getDictionary } from "@/i18n/dictionaries";
+import { QueryProvider } from "@/lib/query-client";
 
 const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
@@ -24,9 +25,11 @@ export default async function RootLayout({
   return (
     <html lang={locale} className={cn("font-mono", jetbrainsMono.variable)}>
       <body className="min-h-screen flex flex-col">
-        <LocaleProvider locale={locale} dictionary={dictionary}>
-          {children}
-        </LocaleProvider>
+        <QueryProvider>
+          <LocaleProvider locale={locale} dictionary={dictionary}>
+            {children}
+          </LocaleProvider>
+        </QueryProvider>
       </body>
     </html>
   );

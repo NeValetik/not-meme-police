@@ -1,11 +1,14 @@
 import { FC } from "react";
+import TeamsSection from "./components/TeamsSection";
+import GameSection from "./components/GameSection";
 
 const WormleView: FC = () => {
   return (
     <div>
-      <h1>Wormle</h1>
+      <TeamsSection />
+      <GameSection />
     </div>
-  )
-}
+  );
+};
 
 export default WormleView;

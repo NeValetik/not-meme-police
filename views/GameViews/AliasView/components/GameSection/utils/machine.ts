@@ -14,9 +14,9 @@ export interface RoundMachineState {
 
 export type RoundMachineEvent =
   | { type: "START" }
-  | { type: "NEXT" }
   | { type: "TIME_TICK" }
-  | { type: "TIME_UP" };
+  | { type: "TIME_UP" }
+  | { type: "RESET" };
 
 export const initialRoundMachineState: RoundMachineState = {
   phase: RoundPhase.Start,
@@ -28,23 +28,21 @@ export const roundMachineReducer = (
   state: RoundMachineState,
   event: RoundMachineEvent
 ): RoundMachineState => {
+  if (event.type === "RESET") {
+    return initialRoundMachineState;
+  }
+
   switch (state.phase) {
     case RoundPhase.Start:
       if (event.type === "START") {
         return {
           phase: RoundPhase.Playing,
-          step: 1,
+          step: state.step + 1,
           secondsLeft: ROUND_SECONDS,
         };
       }
       return state;
     case RoundPhase.Playing:
-      if (event.type === "NEXT") {
-        return {
-          ...state,
-          step: state.step + 1,
-        };
-      }
       if (event.type === "TIME_TICK") {
         return {
           ...state,
@@ -63,7 +61,7 @@ export const roundMachineReducer = (
       if (event.type === "START") {
         return {
           phase: RoundPhase.Playing,
-          step: 1,
+          step: state.step + 1,
           secondsLeft: ROUND_SECONDS,
         };
       }

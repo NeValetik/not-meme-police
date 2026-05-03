@@ -1,42 +1,129 @@
-import { createContext, FC, useCallback, useContext, useMemo, useRef, useState } from "react";
+"use client";
+
+import {
+  createContext,
+  FC,
+  ReactNode,
+  useCallback,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { WORD_PACKS } from "../consts";
 import { pickRandomWordFromWords } from "../utils/pickRandomFromPack";
 
-const useWordListContext = createContext<{
-  words: string[];
-  setWords: (words: string[]) => void;
-  pickRandomWord: () => string;
-}>({
-  words: [],
-  setWords: () => {},
-  pickRandomWord: () => "",
-});
+export type WordStatus = "correct" | "skipped";
 
-export const WordListProvider: FC<{children: React.ReactNode}> = (props) => {
-  const { children } = props;
-  const [words, setWords] = useState<string[]>([]);
-  const currentPackWords = useRef<Set<string>>(new Set(WORD_PACKS[0].words));
+export interface WordEntry {
+  id: string;
+  word: string;
+  status: WordStatus;
+}
 
-  const pickRandomWord = useCallback(() => {
-    const word = pickRandomWordFromWords(Array.from(currentPackWords.current));
-    currentPackWords.current.delete(word);
+interface WordListContextValue {
+  entries: WordEntry[];
+  currentWord: string | null;
+  pullNext: () => void;
+  commitCurrent: (status: WordStatus) => void;
+  toggleStatus: (id: string) => void;
+  resetRound: () => void;
+  score: number;
+  correctCount: number;
+  skippedCount: number;
+}
+
+const WordListContext = createContext<WordListContextValue | null>(null);
+
+const createId = () =>
+  typeof crypto !== "undefined" && "randomUUID" in crypto
+    ? crypto.randomUUID()
+    : Math.random().toString(36).slice(2);
+
+export const WordListProvider: FC<{ children: ReactNode }> = ({ children }) => {
+  const [entries, setEntries] = useState<WordEntry[]>([]);
+  const [currentWord, setCurrentWord] = useState<string | null>(null);
+  const remainingWords = useRef<Set<string>>(new Set(WORD_PACKS[0].words));
+
+  const drawWord = useCallback(() => {
+    if (remainingWords.current.size === 0) return null;
+    const word = pickRandomWordFromWords(Array.from(remainingWords.current));
+    remainingWords.current.delete(word);
     return word;
   }, []);
 
-  const contextValue = useMemo(() => ({
-    words,
-    setWords,
-    pickRandomWord,
-  }), [words, pickRandomWord]);
+  const pullNext = useCallback(() => {
+    setCurrentWord(drawWord());
+  }, [drawWord]);
+
+  const commitCurrent = useCallback(
+    (status: WordStatus) => {
+      if (!currentWord) return;
+      setEntries((prev) => [
+        ...prev,
+        { id: createId(), word: currentWord, status },
+      ]);
+      setCurrentWord(drawWord());
+    },
+    [currentWord, drawWord]
+  );
+
+  const toggleStatus = useCallback((id: string) => {
+    setEntries((prev) =>
+      prev.map((entry) =>
+        entry.id === id
+          ? {
+              ...entry,
+              status: entry.status === "correct" ? "skipped" : "correct",
+            }
+          : entry
+      )
+    );
+  }, []);
+
+  const resetRound = useCallback(() => {
+    setEntries([]);
+    setCurrentWord(null);
+  }, []);
+
+  const correctCount = entries.filter((e) => e.status === "correct").length;
+  const skippedCount = entries.filter((e) => e.status === "skipped").length;
+  const score = correctCount - skippedCount;
+
+  const value = useMemo<WordListContextValue>(
+    () => ({
+      entries,
+      currentWord,
+      pullNext,
+      commitCurrent,
+      toggleStatus,
+      resetRound,
+      score,
+      correctCount,
+      skippedCount,
+    }),
+    [
+      entries,
+      currentWord,
+      pullNext,
+      commitCurrent,
+      toggleStatus,
+      resetRound,
+      score,
+      correctCount,
+      skippedCount,
+    ]
+  );
+
   return (
-    <useWordListContext.Provider value={contextValue}>
+    <WordListContext.Provider value={value}>
       {children}
-    </useWordListContext.Provider>
+    </WordListContext.Provider>
   );
 };
 
 const useWordList = () => {
-  const context = useContext(useWordListContext);
+  const context = useContext(WordListContext);
   if (!context) {
     throw new Error("useWordList must be used within a WordListProvider");
   }
